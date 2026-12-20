@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>KRISHNA – Personal Assistant</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f4f6fb;font:16px system-ui;min-height:100vh}
+main{max-width:720px;margin:auto;padding:18px 14px 30px}
+header{text-align:center;padding:18px 8px}.orb{width:70px;height:70px;margin:auto;border:1px solid #b58b43;border-radius:50%;display:grid;place-items:center;color:#e6bd68;font-size:30px}
+h1{letter-spacing:5px;color:#e6bd68;margin:12px 0 3px}.muted{color:#aab6c8;font-size:13px;line-height:1.5}
+.card{background:#141f31;border:1px solid #26364e;border-radius:18px;padding:14px;margin:12px 0}
+#chat{height:42vh;min-height:250px;overflow:auto;display:flex;flex-direction:column;gap:9px}
+.msg{padding:10px 12px;border-radius:14px;max-width:90%;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:#202f45;align-self:flex-start}.user{background:#69552f;align-self:flex-end}
+.controls{display:flex;gap:7px;margin-top:10px}input{min-width:0;flex:1;background:#0c1523;color:white;border:1px solid #26364e;border-radius:12px;padding:12px;font-size:16px}
+button{border:0;border-radius:12px;padding:11px 13px;background:#e6bd68;color:#17130b;font-weight:700;font-size:14px}
+#mic{background:#253954;color:white;border:1px solid #415b7b}.status{color:#e6bd68;font-size:12px;margin:7px 2px}
+</style></head>
+<body><main>
+<header><div class="orb">ॐ</div><h1>KRISHNA</h1><div class="muted">PERSONAL ASSISTANT · FREE STARTER</div></header>
+<section class="card"><div id="chat" aria-live="polite"></div><div class="status" id="status">Ready</div>
+<div class="controls"><input id="entry" placeholder="કૃષ્ણને કંઈક કહો..." autocomplete="off"><button id="send">Send</button><button id="mic">🎙</button></div></section>
+<section class="card"><b>આ Free version વિશે</b><p class="muted">આ basic web demo છે. તે browserમાં voice input/output અને મર્યાદિત સ્થાનિક જવાબો આપે છે. આ full AI નથી; તેમાં cloud AI, image/video generation, account access, YouTube upload કે phone automation જોડાયેલાં નથી. અહીં API key ક્યારેય ન નાખશો.</p></section>
+<script>
+const chat=document.querySelector('#chat'),entry=document.querySelector('#entry'),statusEl=document.querySelector('#status');
+function add(t,w){const d=document.createElement('div');d.className='msg '+w;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function speak(t){if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='gu-IN';speechSynthesis.speak(u)}}
+function answer(t){if(/જય શ્રી કૃષ્ણ|નમસ્તે|hello|hi/i.test(t))return'જય શ્રી કૃષ્ણ 🙏 કહો, શું મદદ કરું?';if(/મારું નામ|my name is/i.test(t)){const n=t.replace(/મારું નામ|my name is/i,'').trim();localStorage.setItem('krishna_name',n);return'બરાબર, નામ આ browserમાં સાચવ્યું: '+n}if(/મારું નામ શું|what is my name/i.test(t))return localStorage.getItem('krishna_name')||'હજી નામ સાચવ્યું નથી.';return'તારી વાત મળી. આ Free demoમાં મર્યાદિત જવાબો છે; સાચું conversational AI હજી જોડાયેલું નથી.'}
+function send(){const t=entry.value.trim();if(!t)return;add(t,'user');entry.value='';const r=answer(t);add(r,'bot');speak(r)}
+document.querySelector('#send').onclick=send;entry.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+document.querySelector('#mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){statusEl.textContent='આ browserમાં speech recognition ઉપલબ્ધ નથી.';return}const r=new SR();r.lang='gu-IN';r.onstart=()=>statusEl.textContent='સાંભળી રહ્યો છું…';r.onerror=e=>statusEl.textContent='Mic error: '+e.error;r.onend=()=>statusEl.textContent='Ready';r.onresult=e=>{entry.value=e.results[0][0].transcript;send()};r.start()};
+add('જય શ્રી કૃષ્ણ 🙏 હું કૃષ્ણનો Free starter demo છું.','bot');
+</script></main></body></html>
